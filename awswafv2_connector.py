@@ -205,9 +205,9 @@ class AwsWafConnector(BaseConnector):
         lock_token = resp_json.get("LockToken")
 
         # update ip address based on action
-        if AWSWAF_ADD_IP == self.get_action_identifier():
+        if self.get_action_identifier() == AWSWAF_ADD_IP:
             list_addresses.extend(ip_address_list)
-        elif AWSWAF_DELETE_IP == self.get_action_identifier():
+        elif self.get_action_identifier() == AWSWAF_DELETE_IP:
             try:
                 for ip_address in ip_address_list:
                     list_addresses.remove(ip_address)
@@ -561,7 +561,7 @@ class AwsWafConnector(BaseConnector):
         action = self.get_action_identifier()
         action_execution_status = phantom.APP_SUCCESS
 
-        if action in action_mapping.keys():
+        if action in action_mapping:
             action_function = action_mapping[action]
             action_execution_status = action_function(param)
 

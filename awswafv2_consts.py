@@ -23,18 +23,22 @@ AWSWAF_DELETE_IP = "delete_ip"
 AWSWAF_DEFAULT_LIMIT = 100
 AWSWAF_MAX_PAGINATION_PAGES = 1000
 AWSWAF_MAX_PAGINATION_ITEMS = 100000
-AWSWAF_INSUFFICIENT_PARAM = "Insufficient parameters. Please provide either ip_set_name or ip_set_id"
+AWSWAF_INSUFFICIENT_PARAM = (
+    "Insufficient parameters. Please provide either ip_set_name or ip_set_id"
+)
 AWSWAF_ERR_TOKEN = "Error in connection while getting the token"
 AWSWAF_ERR_CREATE_IPSET = "Error in connection while creating a new IP set"
 AWSWAF_ERR_GET_IPSET = "Error in connection while getting an IP set"
 AWSWAF_ERR_UPDATE_IPSET = "Error in connection while updating an IP set"
 AWSWAF_ERR_LIST_WEBACLS = "Error while connecting list_web_acls api"
 AWSWAF_ERR_LIST_IPSET = "Error while connecting list_ip_sets api"
-AWSWAF_ERR_IP_NOT_FOUND = "IP could not be found in the given ip set. Please provide valid input parameters"
-AWSWAF_INVALID_INPUT = "The given input ip_set_id/ip_set_name is not valid. Please provide valid input parameters"
-AWSWAF_INVALID_IP = (
-    "Please enter IP in a proper format which includes the mask of the IP (e.g. 126.0.0.0/24 or 1111:0000:0000:0000:0000:0000:0000:0115/128)"
+AWSWAF_ERR_IP_NOT_FOUND = (
+    "IP could not be found in the given ip set. Please provide valid input parameters"
 )
+AWSWAF_INVALID_INPUT = (
+    "The given input ip_set_id/ip_set_name is not valid. Please provide valid input parameters"
+)
+AWSWAF_INVALID_IP = "Please enter IP in a proper format which includes the mask of the IP (e.g. 126.0.0.0/24 or 1111:0000:0000:0000:0000:0000:0000:0115/128)"
 AWSWAF_INVALID_LIMIT = "Please provide a non-zero positive integer in limit"
 AWSWAF_TEST_CONNECTIVITY_FAILED = "Test Connectivity Failed"
 AWSWAF_TEST_CONNECTIVITY_PASSED = "Test Connectivity Passed"
@@ -44,9 +48,13 @@ AWSWAF_DELETE_IP_FAILED = "IP could not be deleted"
 AWSWAF_DELETE_IP_SUCCESS = "IP(s) deleted successfully"
 AWSWAF_DELETE_IPSET_FAILED = "IP Set could not be deleted"
 AWSWAF_DELETE_IPSET_SUCCESS = "IP Set deleted successfully"
-AWSWAF_BAD_ASSET_CFG_ERR_MSG = "Please provide access keys or select assume role check box in asset configuration"
+AWSWAF_BAD_ASSET_CFG_ERR_MSG = (
+    "Please provide access keys or select assume role check box in asset configuration"
+)
 AWSWAF_INFO_CHECK_CREDENTIALS = "Querying AWS to check credentials"
-AWSWAF_INFO_SCOPE = "To work with CloudFront scope, you must specify the Region US East (N. Virginia)"
+AWSWAF_INFO_SCOPE = (
+    "To work with CloudFront scope, you must specify the Region US East (N. Virginia)"
+)
 AWSWAF_INFO_ACTION = "In action handler for: {0}"
 AWSWAF_REGION_DICT = {
     "US East (N. Virginia)": "us-east-1",

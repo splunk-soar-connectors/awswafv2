@@ -27,7 +27,7 @@ from botocore.config import Config
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from awswafv2_consts import *
+import awswafv2_consts as consts
 
 
 class RetVal(tuple):
@@ -136,7 +136,7 @@ class AwsWafConnector(BaseConnector):
             if self._access_key and self._secret_key:
                 self.debug_print("Creating boto3 client with API keys")
                 self._client = client(
-                    AWSWAF_VERSION_V2,
+                    consts.AWSWAF_VERSION_V2,
                     region_name=self._region,
                     aws_access_key_id=self._access_key,
                     aws_secret_access_key=self._secret_key,
@@ -146,7 +146,7 @@ class AwsWafConnector(BaseConnector):
             else:
                 self.debug_print("Creating boto3 client without API keys")
                 self._client = client(
-                    AWSWAF_VERSION_V2, region_name=self._region, config=boto_config
+                    consts.AWSWAF_VERSION_V2, region_name=self._region, config=boto_config
                 )
         except Exception as e:
             return action_result.set_status(
@@ -196,7 +196,7 @@ class AwsWafConnector(BaseConnector):
                 action_result, "get_ip_set", Name=ip_set_name, Id=ip_set_id
             )
             if phantom.is_fail(ret_val):
-                return action_result.set_status(phantom.APP_ERROR, AWSWAF_ERR_GET_IPSET)
+                return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_ERR_GET_IPSET)
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, str(e))
 
@@ -205,14 +205,14 @@ class AwsWafConnector(BaseConnector):
         lock_token = resp_json.get("LockToken")
 
         # update ip address based on action
-        if self.get_action_identifier() == AWSWAF_ADD_IP:
+        if self.get_action_identifier() == consts.AWSWAF_ADD_IP:
             list_addresses.extend(ip_address_list)
-        elif self.get_action_identifier() == AWSWAF_DELETE_IP:
+        elif self.get_action_identifier() == consts.AWSWAF_DELETE_IP:
             try:
                 for ip_address in ip_address_list:
                     list_addresses.remove(ip_address)
             except ValueError:
-                return action_result.set_status(phantom.APP_ERROR, AWSWAF_ERR_IP_NOT_FOUND)
+                return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_ERR_IP_NOT_FOUND)
 
         # Update call using lock token and updated list of ip_address
         try:
@@ -260,8 +260,8 @@ class AwsWafConnector(BaseConnector):
 
         while True:
             if (
-                page_count >= AWSWAF_MAX_PAGINATION_PAGES
-                or len(set_list) >= AWSWAF_MAX_PAGINATION_ITEMS
+                page_count >= consts.AWSWAF_MAX_PAGINATION_PAGES
+                or len(set_list) >= consts.AWSWAF_MAX_PAGINATION_ITEMS
             ):
                 action_result.set_status(
                     phantom.APP_ERROR, f"{set_name} pagination exceeded the connector safety limit"
@@ -269,9 +269,11 @@ class AwsWafConnector(BaseConnector):
                 return None
 
             page_limit = (
-                AWSWAF_DEFAULT_LIMIT if remaining is None else min(AWSWAF_DEFAULT_LIMIT, remaining)
+                consts.AWSWAF_DEFAULT_LIMIT
+                if remaining is None
+                else min(consts.AWSWAF_DEFAULT_LIMIT, remaining)
             )
-            page_limit = min(page_limit, AWSWAF_MAX_PAGINATION_ITEMS - len(set_list))
+            page_limit = min(page_limit, consts.AWSWAF_MAX_PAGINATION_ITEMS - len(set_list))
             request_args = {"Limit": page_limit}
             if next_marker:
                 request_args["NextMarker"] = next_marker
@@ -317,14 +319,14 @@ class AwsWafConnector(BaseConnector):
     def validate_params(self, action_result, ip_set_id, ip_set_name, ip_address_list):
         ip_type = ""
         if not ip_set_id and not ip_set_name:
-            action_result.set_status(phantom.APP_ERROR, AWSWAF_INSUFFICIENT_PARAM)
+            action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_INSUFFICIENT_PARAM)
             return None
 
         for ip_address in ip_address_list:
             ip_type = self._validate_ip(ip_address)
 
             if ip_type is None:
-                action_result.set_status(phantom.APP_ERROR, AWSWAF_INVALID_IP)
+                action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_INVALID_IP)
                 return None
 
         return ip_type
@@ -335,10 +337,10 @@ class AwsWafConnector(BaseConnector):
             ActionResult(self._sanitize_action_parameters(param))
         )
 
-        self.save_progress(AWSWAF_INFO_CHECK_CREDENTIALS)
+        self.save_progress(consts.AWSWAF_INFO_CHECK_CREDENTIALS)
 
-        if self._scope == AWSWAF_SCOPE_CLOUDFRONT and not self._region == "us-east-1":
-            self.save_progress(AWSWAF_INFO_SCOPE)
+        if self._scope == consts.AWSWAF_SCOPE_CLOUDFRONT and not self._region == "us-east-1":
+            self.save_progress(consts.AWSWAF_INFO_SCOPE)
             return action_result.set_status(phantom.APP_ERROR)
 
         if not self._create_client(action_result, param):
@@ -348,15 +350,15 @@ class AwsWafConnector(BaseConnector):
         ret_val, resp_json = self._make_boto_call(action_result, "list_rule_groups")
 
         if phantom.is_fail(ret_val) or resp_json is None:
-            self.save_progress(AWSWAF_TEST_CONNECTIVITY_FAILED)
+            self.save_progress(consts.AWSWAF_TEST_CONNECTIVITY_FAILED)
             return action_result.get_status()
 
         # Return success
-        self.save_progress(AWSWAF_TEST_CONNECTIVITY_PASSED)
+        self.save_progress(consts.AWSWAF_TEST_CONNECTIVITY_PASSED)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _handle_add_ip(self, param):
-        self.save_progress(AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
+        self.save_progress(consts.AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(
@@ -371,7 +373,7 @@ class AwsWafConnector(BaseConnector):
         if ip_type is None:
             return action_result.get_status()
 
-        ip_set = self.paginator(AWSWAF_DEFAULT_LIMIT, action_result, param)
+        ip_set = self.paginator(consts.AWSWAF_DEFAULT_LIMIT, action_result, param)
         if ip_set is None:
             return action_result.get_status()
         ip_set_id, ip_set_name = self._verify_ip_set(action_result, ip_set, ip_set_id, ip_set_name)
@@ -388,7 +390,7 @@ class AwsWafConnector(BaseConnector):
             )
 
             if phantom.is_fail(ret_val):
-                return action_result.set_status(phantom.APP_ERROR, AWSWAF_ERR_CREATE_IPSET)
+                return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_ERR_CREATE_IPSET)
 
             action_result.set_status(phantom.APP_SUCCESS)
             ip_set_id = resp_json.get("Summary", {}).get("Id")
@@ -399,15 +401,15 @@ class AwsWafConnector(BaseConnector):
         summary = action_result.update_summary({})
 
         if phantom.is_fail(ret_val):
-            summary["ip_status"] = AWSWAF_ADD_IP_FAILED
+            summary["ip_status"] = consts.AWSWAF_ADD_IP_FAILED
             return action_result.get_status()
 
-        summary["ip_status"] = AWSWAF_ADD_IP_SUCCESS
+        summary["ip_status"] = consts.AWSWAF_ADD_IP_SUCCESS
 
         return action_result.get_status()
 
     def _handle_delete_ip(self, param):
-        self.save_progress(AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
+        self.save_progress(consts.AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(
@@ -422,29 +424,29 @@ class AwsWafConnector(BaseConnector):
         if self.validate_params(action_result, ip_set_id, ip_set_name, ip_address_list) is None:
             return action_result.get_status()
 
-        ip_set = self.paginator(AWSWAF_DEFAULT_LIMIT, action_result, param)
+        ip_set = self.paginator(consts.AWSWAF_DEFAULT_LIMIT, action_result, param)
         if ip_set is None:
             return action_result.get_status()
 
         ip_set_id, ip_set_name = self._verify_ip_set(action_result, ip_set, ip_set_id, ip_set_name)
 
         if not ip_set_id:
-            return action_result.set_status(phantom.APP_ERROR, AWSWAF_INVALID_INPUT)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_INVALID_INPUT)
 
         ret_val = self._ip_update(action_result, ip_address_list, ip_set_id, ip_set_name)
 
         summary = action_result.update_summary({})
 
         if phantom.is_fail(ret_val):
-            summary["ip_status"] = AWSWAF_DELETE_IP_FAILED
+            summary["ip_status"] = consts.AWSWAF_DELETE_IP_FAILED
             return action_result.get_status()
 
-        summary["ip_status"] = AWSWAF_DELETE_IP_SUCCESS
+        summary["ip_status"] = consts.AWSWAF_DELETE_IP_SUCCESS
 
         return action_result.get_status()
 
     def _handle_delete_ip_set(self, param):
-        self.save_progress(AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
+        self.save_progress(consts.AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(
@@ -454,21 +456,21 @@ class AwsWafConnector(BaseConnector):
         ip_set_id = param.get("ip_set_id")
         ip_set_name = param.get("ip_set_name")
 
-        ip_set = self.paginator(AWSWAF_DEFAULT_LIMIT, action_result, param)
+        ip_set = self.paginator(consts.AWSWAF_DEFAULT_LIMIT, action_result, param)
         if ip_set is None:
             return action_result.get_status()
 
         ip_set_id, ip_set_name = self._verify_ip_set(action_result, ip_set, ip_set_id, ip_set_name)
 
         if not ip_set_id:
-            return action_result.set_status(phantom.APP_ERROR, AWSWAF_INVALID_INPUT)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_INVALID_INPUT)
 
         try:
             ret_val, resp_json = self._make_boto_call(
                 action_result, "get_ip_set", Name=ip_set_name, Id=ip_set_id
             )
             if phantom.is_fail(ret_val):
-                return action_result.set_status(phantom.APP_ERROR, AWSWAF_ERR_GET_IPSET)
+                return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_ERR_GET_IPSET)
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, str(e))
 
@@ -484,16 +486,16 @@ class AwsWafConnector(BaseConnector):
         summary = action_result.update_summary({})
 
         if phantom.is_fail(ret_val):
-            summary["delete_status"] = AWSWAF_DELETE_IPSET_FAILED
+            summary["delete_status"] = consts.AWSWAF_DELETE_IPSET_FAILED
             return action_result.get_status()
-        summary["delete_status"] = AWSWAF_DELETE_IPSET_SUCCESS
+        summary["delete_status"] = consts.AWSWAF_DELETE_IPSET_SUCCESS
 
         action_result.add_data(resp_json)
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _handle_list_acls(self, param):
-        self.save_progress(AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
+        self.save_progress(consts.AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(
@@ -502,12 +504,12 @@ class AwsWafConnector(BaseConnector):
 
         limit = param.get("limit")
         if limit == 0 or (limit and (not str(limit).isdigit() or limit <= 0)):
-            return action_result.set_status(phantom.APP_ERROR, AWSWAF_INVALID_LIMIT)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_INVALID_LIMIT)
 
         set_list = self.paginator(limit, action_result, param)
 
         if set_list is None:
-            return action_result.set_status(phantom.APP_ERROR, AWSWAF_ERR_LIST_WEBACLS)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_ERR_LIST_WEBACLS)
 
         for item in set_list:
             action_result.add_data(item)
@@ -519,7 +521,7 @@ class AwsWafConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _handle_list_ip_sets(self, param):
-        self.save_progress(AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
+        self.save_progress(consts.AWSWAF_INFO_ACTION.format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(
@@ -528,12 +530,12 @@ class AwsWafConnector(BaseConnector):
 
         limit = param.get("limit")
         if limit == 0 or (limit and (not str(limit).isdigit() or limit <= 0)):
-            return action_result.set_status(phantom.APP_ERROR, AWSWAF_INVALID_LIMIT)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_INVALID_LIMIT)
 
         set_list = self.paginator(limit, action_result, param)
 
         if set_list is None:
-            return action_result.set_status(phantom.APP_ERROR, AWSWAF_ERR_LIST_IPSET)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSWAF_ERR_LIST_IPSET)
 
         # Add the response into the data section
         for item in set_list:
@@ -587,8 +589,8 @@ class AwsWafConnector(BaseConnector):
         if "HTTPS_PROXY" in env_vars:
             self._proxy["https"] = env_vars["HTTPS_PROXY"]["value"]
 
-        self._region = AWSWAF_REGION_DICT.get(config[AWSWAF_REGION])
-        self._scope = config.get(AWSWAF_SCOPE)
+        self._region = consts.AWSWAF_REGION_DICT.get(config[consts.AWSWAF_REGION])
+        self._scope = config.get(consts.AWSWAF_SCOPE)
 
         if config.get("use_role"):
             credentials = self._handle_get_ec2_role()
@@ -600,11 +602,11 @@ class AwsWafConnector(BaseConnector):
 
             return phantom.APP_SUCCESS
 
-        self._access_key = config.get(AWSWAF_ACCESS_KEY)
-        self._secret_key = config.get(AWSWAF_SECRET_KEY)
+        self._access_key = config.get(consts.AWSWAF_ACCESS_KEY)
+        self._secret_key = config.get(consts.AWSWAF_SECRET_KEY)
 
         if not (self._access_key and self._secret_key):
-            return self.set_status(phantom.APP_ERROR, AWSWAF_BAD_ASSET_CFG_ERR_MSG)
+            return self.set_status(phantom.APP_ERROR, consts.AWSWAF_BAD_ASSET_CFG_ERR_MSG)
 
         return phantom.APP_SUCCESS
 

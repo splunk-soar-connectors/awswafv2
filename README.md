@@ -1,7 +1,7 @@
 # AWS WAF V2
 
 Publisher: Splunk <br>
-Connector Version: 2.1.14 <br>
+Connector Version: 2.1.15 <br>
 Product Vendor: AWS <br>
 Product Name: WAF V2 <br>
 Minimum Product Version: 7.0.0

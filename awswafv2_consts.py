@@ -1,4 +1,4 @@
-# File: awswafv2_consts.py
+# This source file is awswafv2_consts.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
